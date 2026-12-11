@@ -527,8 +527,9 @@ function frame(now) {
 	fps.startFrame();
 	if (started) {
 		turret.update(dt);
+		const aim = turret.axes().forward;	// fighters break away when they're in the sights
 		for (const fighter of fighters) {
-			fighter.update(dt);
+			fighter.update(dt, aim);
 		}
 		guns.update(dt, turret);
 		cannon?.update(dt);

@@ -27,12 +27,20 @@ The owner works on this project from two Macs, with GitHub as the shared copy. C
 
 ### Where things stand
 
-Feature-complete for a first release; polishing toward 1.0. As of 2026-11-21:
+Feature-complete for a first release; polishing toward 1.0. As of 2026-12-10:
 
-- **Done today (second machine):** difficulty pass. Our fire rate halved, enemy hits do triple damage, three waves of four with enemy fire speeding up each wave, a "WAVE n" banner, and a white bezel flash on each hit. Details under "Game rules and tuning knobs".
-- **Playtest:** the owner played four games: lost, won at 100% hull, lost, won at 4%. Close games that swing both ways, which the owner enjoyed; leave the tuning alone unless asked.
-- **Next session (planned to wrap up 1.0):** a "targeting computer" that replaces the small edge triangles showing where off-screen enemies are (`drawOffscreenArrow` in `main.js`). Design not discussed yet: ask the owner how it should look and behave before building.
+- **Done 2026-11-21:** difficulty pass. Our fire rate halved, enemy hits do triple damage, three waves of four with enemy fire speeding up each wave, a "WAVE n" banner, and a white bezel flash on each hit. Details under "Game rules and tuning knobs".
+- **Done 2026-12-10:** fighters fly more like pilots (all in `fighter.js`, settings at the top):
+  - they bank into turns
+  - they break hard away when in the sights or hit
+  - they throttle up for strafing runs (the engine Doppler makes this sound great)
+  - they sometimes go far out, then strafe in from the distance
+  - they arrive 450 units out and fade in out of the dark
+  - fixed a bug where they could circle a waypoint for ever
+- **Playtest:** harder now; the owner nearly got through wave 3 before being destroyed, and likes that it keeps you coming back. Leave the tuning alone unless asked.
+- **Next (planned to wrap up 1.0):** a "targeting computer" that replaces the small edge triangles showing where off-screen enemies are (`drawOffscreenArrow` in `main.js`). Design not discussed yet: ask the owner how it should look and behave before building. Note the arrows currently point at fighters even while they're still invisible, fading in.
 - Also open: the ideas at the end of this file.
+- **Safari:** on 2026-12-10 the game played with no sound in Safari (the code and samples were fine; Chrome works), so the owner switched to Chrome. Not investigated further.
 
 ## Running it
 
@@ -46,7 +54,7 @@ Then open http://localhost:8123/Gunport/ (the game) or http://localhost:8123/Gun
 
 - `serve.py` sends `Cache-Control: no-store` and listens on both IPv4 and IPv6 (Safari tries `::1` first). It refuses to start if the port is in use: stop the old server first.
 - If the browser seems to run old code anyway (most often Safari, e.g. "x is not a function" for a method that exists), empty the cache: Safari Develop > Empty Caches (Opt-Cmd-E), then reload.
-- `.claude/launch.json` (a plain `http.server` config) is old and unused; `serve.py` is the one to use.
+- `.claude/launch.json` runs `serve.py`, so the Claude app can start the server for its own browser pane.
 
 There's no build step, package manager or test suite. Changes are checked by small Node scripts (`node --input-type=module -e "..."`, importing the game's modules directly) and by loading the page.
 
@@ -92,7 +100,7 @@ There's no build step, package manager or test suite. Changes are checked by sma
 |---|---|
 | `main.js` | Setup, input (arrows/WASD, joystick-style mouse, Space/click to fire), combat, hull/damage, intro, game states, drawing, HUD, main loop |
 | `turret.js` | Pan/tilt limited to ±70° each (`PAN_LIMIT`, `TILT_LIMIT`), easing to a stop at the limits; `viewMatrix`, `gunMatrix`, `cockpitMatrix`, `axes()` |
-| `fighter.js` | Enemy flight: arrives 200 units out (`ARRIVAL_DISTANCE`) flying inward, then waypoints in front of the ship (loiter 35–130 units out, or a close strafing pass), turning at a limited rate; 2 hits to destroy |
+| `fighter.js` | Enemy flight: arrives 450 units out (`ARRIVAL_DISTANCE`) flying in fast (50 units/s until 230 out), fading up from black between 450 and 300 (`FADE_RANGE`), then waypoints in front of the ship (loiter 35–130 units out; 30% of loiters go far out to 180–240 instead, always followed by a strafe; or a close strafing pass), cruising at 22 units/s and throttling up to 34 for strafing runs (holding it 1.5 s past the turret), moving on from a waypoint once it's reached, flown past (`PASS_DISTANCE`) or overdue (`WAYPOINT_SLACK`, which stops it circling a point inside its turning circle), turning at a limited rate and banking into turns (`BANK_PER_TURN`, `BANK_MAX`, `ROLL_RATE`); breaking hard away when in the sights (within 5°, under 100 units, after a 0.4–1 s reaction) or hit, then not again for 3–6 s; 2 hits to destroy |
 | `wing.js` | One game = 3 waves of 4 fighters, 4 s apart within a wave; no replacements; the next wave comes 3 s after one is cleared |
 | `guns.js` | Our cannon fire: pairs alternating top/bottom from the barrel tips, converging 45 units out |
 | `bolt.js` | A laser bolt (ours or theirs) as glow and core line models; swept hit test; shared vector helpers |
@@ -136,6 +144,7 @@ Built up in one long session:
 14. fireballs
 15. a fixed wing of four with win and lose screens
 16. (second machine) slower fire rate, triple hull damage, three waves with faster enemy fire, bezel hit flash
+17. fighters fly like pilots: banking, breaking away, strafe throttle, far-out runs, fade-in arrivals, circling fix
 
 A ring of hull "skyline" panels was tried and removed: the owner decided the ship's own hull wouldn't be visible from the turret.
 
